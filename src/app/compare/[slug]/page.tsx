@@ -1,293 +1,210 @@
-import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { prisma } from '@/lib/prisma'
+import type { Metadata } from "next";
+import Link from "next/link";
+import FallbackImage from "@/components/FallbackImage";
+import { CheckCircle2, XCircle, ArrowLeft, Star } from "lucide-react";
+import { phones, specLabels, popularComparisons, Phone } from "@/data/phones";
 
-export const dynamic = 'force-dynamic'
-import { parseComparisonSlug } from '@/lib/utils'
-import ComparisonTable from '@/components/ComparisonTable'
-import AIVerdict from '@/components/AIVerdict'
-import RadarChart from '@/components/RadarChartWrapper'
-import { GitCompare, TrendingUp } from 'lucide-react'
-
-interface Props {
-  params: Promise<{ slug: string }>
+export async function generateStaticParams() {
+  return popularComparisons.map(({ slug }) => ({ slug }));
 }
 
-async function getProducts(slug: string) {
-  const parsed = parseComparisonSlug(slug)
-  if (!parsed) return null
-
-  // Try smartphones
-  const [phoneA, phoneB] = await Promise.all([
-    prisma.smartphone.findUnique({ where: { slug: parsed.productA } }).catch(() => null),
-    prisma.smartphone.findUnique({ where: { slug: parsed.productB } }).catch(() => null),
-  ])
-  if (phoneA && phoneB) return { productA: phoneA, productB: phoneB, category: 'smartphones' }
-
-  // Try laptops
-  const [laptopA, laptopB] = await Promise.all([
-    prisma.laptop.findUnique({ where: { slug: parsed.productA } }).catch(() => null),
-    prisma.laptop.findUnique({ where: { slug: parsed.productB } }).catch(() => null),
-  ])
-  if (laptopA && laptopB) return { productA: laptopA, productB: laptopB, category: 'laptops' }
-
-  // Try AI tools
-  const [toolA, toolB] = await Promise.all([
-    prisma.aITool.findUnique({ where: { slug: parsed.productA } }).catch(() => null),
-    prisma.aITool.findUnique({ where: { slug: parsed.productB } }).catch(() => null),
-  ])
-  if (toolA && toolB) return { productA: toolA, productB: toolB, category: 'ai-tools' }
-
-  return null
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const parsed = parseComparisonSlug(slug)
-  if (!parsed) return {}
-
-  const nameA = parsed.productA.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-  const nameB = parsed.productB.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const comparison = popularComparisons.find((c) => c.slug === slug);
+  if (!comparison) return { title: "Comparison | TechCompare" };
   return {
-    title: `${nameA} vs ${nameB} - Complete Comparison`,
-    description: `Compare ${nameA} vs ${nameB} with detailed specs, benchmark scores, and AI-powered verdict. Which one should you buy?`,
-    keywords: [nameA, nameB, 'comparison', 'vs', 'specs', 'review'],
-  }
+    title: `${comparison.label} — Full Spec Comparison`,
+    description: `Compare ${comparison.label} side by side. See full specs, features, price, display, camera, battery & more to find which is best for you.`,
+    openGraph: {
+      title: `${comparison.label} | TechCompare`,
+      description: `Detailed side-by-side comparison: ${comparison.label}`,
+    },
+  };
 }
 
-function getSmartphoneRows(a: Record<string, unknown>, b: Record<string, unknown>) {
-  return [
-    { label: 'Chipset', valueA: a.chipset as string, valueB: b.chipset as string },
-    { label: 'RAM', valueA: `${(a.ram as number[])?.[0]}GB`, valueB: `${(b.ram as number[])?.[0]}GB` },
-    { label: 'Battery', valueA: a.battery as number, valueB: b.battery as number, type: 'bar' as const, maxValue: 7000, unit: 'mAh', higherIsBetter: true },
-    { label: 'Main Camera', valueA: a.mainCamera as number, valueB: b.mainCamera as number, type: 'score' as const, unit: 'MP', higherIsBetter: true },
-    { label: 'Display', valueA: a.display as string, valueB: b.display as string },
-    { label: 'OS', valueA: a.os as string, valueB: b.os as string },
-    { label: 'Benchmark Score', valueA: a.benchmarkScore as number, valueB: b.benchmarkScore as number, type: 'score' as const, higherIsBetter: true },
-    { label: 'Price', valueA: a.price as number, valueB: b.price as number, type: 'score' as const, unit: '$', higherIsBetter: false },
-  ]
+function formatValue(key: keyof Phone, value: unknown): string {
+  if (key === "price") return `₹${Number(value).toLocaleString("en-IN")}`;
+  if (key === "nfc") return value ? "Yes" : "No";
+  return String(value);
 }
 
-function getLaptopRows(a: Record<string, unknown>, b: Record<string, unknown>) {
-  return [
-    { label: 'CPU', valueA: a.cpu as string, valueB: b.cpu as string },
-    { label: 'GPU', valueA: a.gpu as string, valueB: b.gpu as string },
-    { label: 'RAM', valueA: `${(a.ram as number[])?.[0]}GB`, valueB: `${(b.ram as number[])?.[0]}GB` },
-    { label: 'Display', valueA: `${a.displaySize}"`, valueB: `${b.displaySize}"` },
-    { label: 'Battery Life', valueA: a.batteryLife as number, valueB: b.batteryLife as number, type: 'bar' as const, maxValue: 24, unit: 'hrs', higherIsBetter: true },
-    { label: 'Weight', valueA: a.weight as number, valueB: b.weight as number, unit: 'kg', higherIsBetter: false },
-    { label: 'Benchmark Score', valueA: a.benchmarkScore as number, valueB: b.benchmarkScore as number, type: 'score' as const, higherIsBetter: true },
-    { label: 'Price', valueA: a.price as number, valueB: b.price as number, type: 'score' as const, unit: '$', higherIsBetter: false },
-  ]
+function getBrandColor(brand: string): string {
+  const map: Record<string, string> = {
+    Apple: "#1d1d1f", Samsung: "#1428a0", Google: "#4285f4",
+    OnePlus: "#f5010c", Xiaomi: "#ff6900", Nothing: "#101010",
+    Motorola: "#5c0fc7", Realme: "#f5c518", iQOO: "#1a56db",
+  };
+  return map[brand] ?? "#4f46e5";
 }
 
-function getAIToolRows(a: Record<string, unknown>, b: Record<string, unknown>) {
-  return [
-    { label: 'Category', valueA: a.category as string, valueB: b.category as string },
-    { label: 'Pricing', valueA: a.pricing as string, valueB: b.pricing as string },
-    { label: 'Has API', valueA: a.hasAPI as boolean, valueB: b.hasAPI as boolean, type: 'boolean' as const },
-    { label: 'Featured Models', valueA: (a.models as string[])?.[0] || 'N/A', valueB: (b.models as string[])?.[0] || 'N/A' },
-    { label: 'Top Strength', valueA: (a.strengths as string[])?.[0] || 'N/A', valueB: (b.strengths as string[])?.[0] || 'N/A' },
-  ]
-}
+export default async function ComparisonPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const comparison = popularComparisons.find((c) => c.slug === slug);
 
-// Fallback comparison data when DB is not connected
-function getFallbackData(slug: string) {
-  const parsed = parseComparisonSlug(slug)
-  if (!parsed) return null
-
-  const nameA = parsed.productA.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-  const nameB = parsed.productB.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-
-  return {
-    productA: { id: '1', name: nameA, slug: parsed.productA, price: 999, benchmarkScore: 1500 },
-    productB: { id: '2', name: nameB, slug: parsed.productB, price: 1299, benchmarkScore: 1580 },
-    category: 'smartphones',
-    nameA,
-    nameB,
-    isFallback: true,
-  }
-}
-
-export default async function ComparePage({ params }: Props) {
-  const { slug } = await params
-
-  let data = null
-  try {
-    data = await getProducts(slug)
-  } catch {
-    // DB not connected
+  if (!comparison) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold text-[var(--text)] mb-4">Comparison not found</h1>
+        <Link href="/smartphones" className="text-indigo-600 hover:underline">Browse smartphones →</Link>
+      </div>
+    );
   }
 
-  const fallback = !data ? getFallbackData(slug) : null
-
-  if (!data && !fallback) {
-    notFound()
-  }
-
-  const category = data?.category || fallback?.category || 'smartphones'
-  const productA = data?.productA as Record<string, unknown> || fallback?.productA as Record<string, unknown>
-  const productB = data?.productB as Record<string, unknown> || fallback?.productB as Record<string, unknown>
-
-  const nameA = (productA?.model as string) || (productA?.name as string) || 'Product A'
-  const nameB = (productB?.model as string) || (productB?.name as string) || 'Product B'
-
-  const rows =
-    category === 'laptops'
-      ? getLaptopRows(productA, productB)
-      : category === 'ai-tools'
-      ? getAIToolRows(productA, productB)
-      : getSmartphoneRows(productA, productB)
-
-  const radarDataA = category === 'smartphones'
-    ? [
-        ((productA?.benchmarkScore as number) || 0) / 20,
-        ((productA?.mainCamera as number) || 0) / 2.5,
-        ((productA?.battery as number) || 0) / 80,
-        Math.max(0, 100 - ((productA?.price as number) || 0) / 15),
-        80,
-      ]
-    : category === 'laptops'
-    ? [
-        ((productA?.benchmarkScore as number) || 0) / 45,
-        ((productA?.batteryLife as number) || 0) * 4,
-        80,
-        Math.max(0, 100 - ((productA?.weight as number) || 0) * 35),
-        Math.max(0, 100 - ((productA?.price as number) || 0) / 30),
-      ]
-    : [70, 85, 75, 90, 80]
-
-  const radarDataB = category === 'smartphones'
-    ? [
-        ((productB?.benchmarkScore as number) || 0) / 20,
-        ((productB?.mainCamera as number) || 0) / 2.5,
-        ((productB?.battery as number) || 0) / 80,
-        Math.max(0, 100 - ((productB?.price as number) || 0) / 15),
-        80,
-      ]
-    : category === 'laptops'
-    ? [
-        ((productB?.benchmarkScore as number) || 0) / 45,
-        ((productB?.batteryLife as number) || 0) * 4,
-        80,
-        Math.max(0, 100 - ((productB?.weight as number) || 0) * 35),
-        Math.max(0, 100 - ((productB?.price as number) || 0) / 30),
-      ]
-    : [65, 80, 90, 70, 85]
-
-  const radarLabels =
-    category === 'laptops'
-      ? ['Performance', 'Battery', 'Display', 'Portability', 'Value']
-      : category === 'ai-tools'
-      ? ['Accuracy', 'Speed', 'Features', 'Value', 'Ease of Use']
-      : ['Performance', 'Camera', 'Battery', 'Value', 'Software']
-
-  // Typed helpers to avoid `unknown` in JSX
-  const priceA = typeof productA?.price === 'number' ? productA.price : null
-  const priceB = typeof productB?.price === 'number' ? productB.price : null
-  const scoreA = typeof productA?.benchmarkScore === 'number' ? productA.benchmarkScore : null
-  const scoreB = typeof productB?.benchmarkScore === 'number' ? productB.benchmarkScore : null
+  const comparedPhones = comparison.ids.map((id) => phones.find((p) => p.id === id)).filter(Boolean) as Phone[];
+  const minPrice = Math.min(...comparedPhones.map((p) => p.price));
+  const maxBattery = Math.max(...comparedPhones.map((p) => parseInt(p.battery)));
 
   return (
-    <div className="min-h-screen pt-20">
-      {/* Header */}
-      <section className="py-12 px-4 border-b border-white/5 bg-white/[0.02]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 text-slate-500 text-sm mb-4">
-            <span className="capitalize">{category.replace('-', ' ')}</span>
-            <span>/</span>
-            <span>Compare</span>
-          </div>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="flex items-center gap-3">
-              <GitCompare className="w-8 h-8 text-blue-400" />
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                <span className="text-blue-400">{nameA}</span>
-                <span className="text-slate-500 mx-3">vs</span>
-                <span className="text-purple-400">{nameB}</span>
-              </h1>
+    <div className="max-w-6xl mx-auto px-4 py-10 pb-20">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-2 text-sm text-[var(--text-muted)] mb-8">
+        <Link href="/" className="hover:text-indigo-600 transition-colors">Home</Link>
+        <span>/</span>
+        <Link href="/smartphones" className="hover:text-indigo-600 transition-colors">Smartphones</Link>
+        <span>/</span>
+        <span className="text-[var(--text)] font-medium">{comparison.label}</span>
+      </div>
+
+      <h1 className="text-3xl md:text-4xl font-bold text-[var(--text)] mb-3">
+        {comparison.label}
+      </h1>
+      <p className="text-[var(--text-muted)] mb-10">
+        Full spec comparison — display, chipset, camera, battery, charging & more
+      </p>
+
+      {/* Phone cards */}
+      <div className={`grid gap-6 mb-10 ${comparedPhones.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+        {comparedPhones.map((phone) => {
+          const bc = getBrandColor(phone.brand);
+          return (
+            <div key={phone.id} className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden shadow-sm">
+              <div className="relative h-56 flex items-center justify-center p-6" style={{ backgroundColor: bc + "15" }}>
+                <div className="absolute top-3 left-3 text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: bc }}>
+                  {phone.brand}
+                </div>
+                <FallbackImage
+                  src={phone.image}
+                  fallbackSrc={`https://placehold.co/140x185/${bc.replace("#", "")}/ffffff?text=${encodeURIComponent(phone.model.split(" ").slice(-1)[0])}`}
+                  alt={`${phone.brand} ${phone.model}`}
+                  width={140}
+                  height={185}
+                  className="object-contain h-44 w-auto drop-shadow-2xl"
+                />
+              </div>
+              <div className="p-5">
+                <p className="font-bold text-[var(--text)] text-xl">{phone.brand} {phone.model}</p>
+                <p className="text-2xl font-bold text-indigo-600 mt-1">₹{phone.price.toLocaleString("en-IN")}</p>
+                {phone.price === minPrice && (
+                  <span className="inline-block mt-2 text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-full">
+                    Best Price
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-          {fallback?.isFallback && (
-            <div className="mt-4 px-4 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-sm inline-block">
-              Connect a PostgreSQL database and run the seed script for real data
+          );
+        })}
+      </div>
+
+      {/* Specs table */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden mb-8 shadow-sm">
+        <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+          <h2 className="font-bold text-[var(--text)] text-lg">Full Specifications</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[480px]">
+            <thead>
+              <tr className="border-b border-[var(--border)]">
+                <th className="text-left px-6 py-3 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider w-40">Spec</th>
+                {comparedPhones.map((phone) => (
+                  <th key={phone.id} className="px-6 py-3 text-center text-sm font-bold text-[var(--text)]">
+                    {phone.brand} {phone.model}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {specLabels.map(({ key, label }, rowIdx) => (
+                <tr key={key} className={`border-b border-[var(--border)] hover:bg-[var(--bg-subtle)] transition-colors ${rowIdx % 2 === 0 ? "" : "bg-[var(--bg-subtle)]/40"}`}>
+                  <td className="px-6 py-4 text-sm font-medium text-[var(--text-muted)] whitespace-nowrap">{label}</td>
+                  {comparedPhones.map((phone) => {
+                    const val = formatValue(key, phone[key]);
+                    const isLowest = key === "price" && phone.price === minPrice;
+                    const isBestBattery = key === "battery" && parseInt(phone.battery) === maxBattery;
+                    const isNFCyes = key === "nfc" && phone.nfc;
+                    const isNFCno = key === "nfc" && !phone.nfc;
+                    return (
+                      <td
+                        key={phone.id}
+                        className={`px-6 py-4 text-center text-sm ${
+                          isLowest || isBestBattery || isNFCyes
+                            ? "text-[var(--green)] font-semibold"
+                            : isNFCno
+                            ? "text-[var(--red)]"
+                            : "text-[var(--text)]"
+                        }`}
+                      >
+                        {isNFCyes ? (
+                          <span className="inline-flex items-center justify-center gap-1"><CheckCircle2 className="w-4 h-4" /> Yes</span>
+                        ) : isNFCno ? (
+                          <span className="inline-flex items-center justify-center gap-1"><XCircle className="w-4 h-4" /> No</span>
+                        ) : val}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Features */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden mb-10 shadow-sm">
+        <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+          <h2 className="font-bold text-[var(--text)] text-lg flex items-center gap-2">
+            <Star className="w-5 h-5 text-amber-500" /> Key Features & Highlights
+          </h2>
+        </div>
+        <div className={`grid divide-x divide-[var(--border)] ${comparedPhones.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+          {comparedPhones.map((phone) => (
+            <div key={phone.id} className="p-6">
+              <p className="text-sm font-bold text-[var(--text)] mb-4">{phone.brand} {phone.model}</p>
+              <ul className="space-y-2.5">
+                {phone.features.map((f, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-[var(--text)]">
+                    <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
             </div>
-          )}
+          ))}
         </div>
-      </section>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-10 space-y-10">
-        {/* Sticky comparison header */}
-        <div className="sticky top-16 z-20 glass rounded-2xl p-4 flex items-center justify-between">
-          <div className="text-center flex-1">
-            <p className="font-semibold text-white">{nameA}</p>
-            {priceA !== null && (
-              <p className="text-blue-400 text-sm">${priceA.toLocaleString()}</p>
-            )}
-          </div>
-          <div className="w-px h-10 bg-white/10 mx-4" />
-          <div className="text-center flex-1">
-            <p className="font-semibold text-white">{nameB}</p>
-            {priceB !== null && (
-              <p className="text-purple-400 text-sm">${priceB.toLocaleString()}</p>
-            )}
-          </div>
+      {/* Other comparisons */}
+      <div className="pt-6 border-t border-[var(--border)]">
+        <h3 className="font-semibold text-[var(--text)] mb-4">More Smartphone Comparisons</h3>
+        <div className="flex flex-wrap gap-3">
+          {popularComparisons
+            .filter((c) => c.slug !== slug)
+            .map(({ slug: s, label }) => (
+              <Link
+                key={s}
+                href={`/compare/${s}`}
+                className="text-sm px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:border-indigo-300 hover:text-indigo-600 transition-all"
+              >
+                {label}
+              </Link>
+            ))}
         </div>
+      </div>
 
-        {/* Benchmark scores */}
-        {(scoreA !== null || scoreB !== null) && (
-          <div className="grid grid-cols-2 gap-4">
-            <div className="glass rounded-2xl p-6 text-center">
-              <TrendingUp className="w-6 h-6 text-blue-400 mx-auto mb-2" />
-              <p className="text-3xl font-bold text-blue-400">{(scoreA || 0).toLocaleString()}</p>
-              <p className="text-slate-400 text-sm mt-1">Benchmark Score</p>
-              <p className="text-xs text-slate-600">{nameA}</p>
-            </div>
-            <div className="glass rounded-2xl p-6 text-center">
-              <TrendingUp className="w-6 h-6 text-purple-400 mx-auto mb-2" />
-              <p className="text-3xl font-bold text-purple-400">{(scoreB || 0).toLocaleString()}</p>
-              <p className="text-slate-400 text-sm mt-1">Benchmark Score</p>
-              <p className="text-xs text-slate-600">{nameB}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Radar Chart */}
-        <div className="glass rounded-2xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">Performance Overview</h2>
-          <RadarChart
-            dataA={radarDataA}
-            dataB={radarDataB}
-            labels={radarLabels}
-            nameA={nameA}
-            nameB={nameB}
-          />
-        </div>
-
-        {/* Comparison Table */}
-        <div className="glass rounded-2xl overflow-hidden">
-          <div className="p-6 border-b border-white/5">
-            <h2 className="text-xl font-bold text-white">Full Specifications</h2>
-          </div>
-          <ComparisonTable
-            nameA={nameA}
-            nameB={nameB}
-            rows={rows}
-            priceA={priceA ?? undefined}
-            priceB={priceB ?? undefined}
-          />
-        </div>
-
-        {/* AI Verdict */}
-        <AIVerdict
-          productA={productA}
-          productB={productB}
-          nameA={nameA}
-          nameB={nameB}
-          category={category}
-        />
+      <div className="mt-8">
+        <Link href="/smartphones" className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-indigo-600 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Smartphone Comparison Tool
+        </Link>
       </div>
     </div>
-  )
+  );
 }

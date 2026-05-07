@@ -1,328 +1,581 @@
-import Link from 'next/link'
-import type { Metadata } from 'next'
-import { ArrowRight, Smartphone, Laptop, Bot, TrendingUp, Zap, ChevronRight } from 'lucide-react'
-import SearchBar from '@/components/SearchBar'
-import HeroSceneWrapper from '@/components/HeroSceneWrapper'
-
-export const metadata: Metadata = {
-  title: 'TechCompare - AI-Powered Tech Comparison Platform',
-  description:
-    'Compare smartphones, laptops, and AI tools side-by-side with AI-powered insights. Find the best tech for your needs.',
-}
+import type { ElementType } from "react";
+import Link from "next/link";
+import FallbackImage from "@/components/FallbackImage";
+import { Smartphone, Laptop, Bot, ArrowRight, Star, TrendingUp, Zap, Clock, Flame, CalendarClock, BookOpen } from "lucide-react";
+import { popularComparisons } from "@/data/phones";
+import { popularLaptopComparisons } from "@/data/laptops";
+import { popularAIComparisons } from "@/data/aitools";
+import { blogPosts } from "@/data/blog";
 
 const categories = [
   {
-    href: '/smartphones',
+    href: "/smartphones",
     icon: Smartphone,
-    title: 'Smartphones',
-    description: 'Compare the latest flagships and mid-rangers',
-    gradient: 'from-blue-500/20 to-cyan-500/20',
-    border: 'border-blue-500/20 hover:border-blue-500/40',
-    iconColor: 'text-blue-400',
-    count: '6+ phones',
+    title: "Smartphones",
+    description: "Compare the latest iPhones, Samsung Galaxy, Pixel, OnePlus & more side by side.",
+    count: "12+ phones",
+    color: "from-violet-500 to-indigo-600",
+    bg: "bg-violet-50 dark:bg-violet-950/20",
+    border: "border-violet-200 dark:border-violet-800/40",
+    iconBg: "bg-violet-100 dark:bg-violet-900/30",
+    iconColor: "text-violet-600 dark:text-violet-400",
   },
   {
-    href: '/ai-tools',
-    icon: Bot,
-    title: 'AI Tools',
-    description: 'Find the best AI assistant for your workflow',
-    gradient: 'from-purple-500/20 to-pink-500/20',
-    border: 'border-purple-500/20 hover:border-purple-500/40',
-    iconColor: 'text-purple-400',
-    count: '6+ tools',
-  },
-  {
-    href: '/laptops',
+    href: "/laptops",
     icon: Laptop,
-    title: 'Laptops',
-    description: 'From ultrabooks to gaming powerhouses',
-    gradient: 'from-green-500/20 to-teal-500/20',
-    border: 'border-green-500/20 hover:border-green-500/40',
-    iconColor: 'text-green-400',
-    count: '6+ laptops',
+    title: "Laptops",
+    description: "MacBook vs Dell XPS vs ROG — find the perfect laptop for work, gaming, or creativity.",
+    count: "10+ laptops",
+    color: "from-sky-500 to-blue-600",
+    bg: "bg-sky-50 dark:bg-sky-950/20",
+    border: "border-sky-200 dark:border-sky-800/40",
+    iconBg: "bg-sky-100 dark:bg-sky-900/30",
+    iconColor: "text-sky-600 dark:text-sky-400",
   },
-]
+  {
+    href: "/ai-tools",
+    icon: Bot,
+    title: "AI Tools",
+    description: "ChatGPT vs Claude vs Gemini — which AI assistant is right for you?",
+    count: "8+ AI tools",
+    color: "from-emerald-500 to-teal-600",
+    bg: "bg-emerald-50 dark:bg-emerald-950/20",
+    border: "border-emerald-200 dark:border-emerald-800/40",
+    iconBg: "bg-emerald-100 dark:bg-emerald-900/30",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+  },
+];
 
-const trendingComparisons = [
-  {
-    href: '/compare/apple-iphone-16-pro-vs-samsung-galaxy-s25-ultra',
-    title: 'iPhone 16 Pro vs Galaxy S25 Ultra',
-    views: '15.4K',
-    category: 'Smartphones',
-  },
-  {
-    href: '/compare/chatgpt-vs-claude',
-    title: 'ChatGPT vs Claude',
-    views: '23.1K',
-    category: 'AI Tools',
-  },
-  {
-    href: '/compare/apple-macbook-pro-14-m4-pro-vs-dell-xps-15-9530',
-    title: 'MacBook Pro M4 vs Dell XPS 15',
-    views: '8.9K',
-    category: 'Laptops',
-  },
-  {
-    href: '/compare/apple-iphone-16-pro-vs-google-pixel-9-pro',
-    title: 'iPhone 16 Pro vs Pixel 9 Pro',
-    views: '12.3K',
-    category: 'Smartphones',
-  },
-  {
-    href: '/compare/claude-vs-gemini',
-    title: 'Claude vs Gemini',
-    views: '9.9K',
-    category: 'AI Tools',
-  },
-]
+const allPopular = [
+  ...popularComparisons.map((c) => ({ ...c, category: "Smartphones", href: `/smartphones?compare=${c.ids.join(",")}` })),
+  ...popularLaptopComparisons.map((c) => ({ ...c, category: "Laptops", href: `/laptops?compare=${c.ids.join(",")}` })),
+  ...popularAIComparisons.map((c) => ({ ...c, category: "AI Tools", href: `/ai-tools?compare=${c.ids.join(",")}` })),
+];
 
-const featuredProducts = [
+const categoryBadge: Record<string, string> = {
+  Smartphones: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300",
+  Laptops: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
+  "AI Tools": "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+};
+
+const latestPhones = [
   {
-    name: 'iPhone 16 Pro',
-    brand: 'Apple',
-    price: 999,
-    href: '/smartphones/apple-iphone-16-pro',
-    badge: 'Top Rated',
-    badgeColor: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    score: 1620,
+    name: "Samsung Galaxy S25 Edge",
+    brand: "Samsung",
+    date: "May 2025",
+    price: "₹1,09,999",
+    tag: "Just Launched",
+    image: "https://fdn2.gsmarena.com/vv/bigpics/samsung-galaxy-s25-edge-12490.jpg",
+    highlights: ["Snapdragon 8 Elite", "200MP camera", "Ultra-thin titanium frame", "5G"],
+    color: "#1428a0",
+    href: "/smartphones",
   },
   {
-    name: 'Claude Sonnet 4',
-    brand: 'Anthropic',
-    price: 20,
-    href: '/ai-tools/claude',
-    badge: 'Best AI',
-    badgeColor: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    score: null,
+    name: "OnePlus 13s",
+    brand: "OnePlus",
+    date: "April 2025",
+    price: "₹74,999",
+    tag: "New",
+    image: "https://fdn2.gsmarena.com/vv/bigpics/oneplus-13s-12500.jpg",
+    highlights: ["Snapdragon 8 Elite", "Hasselblad cameras", "100W charging", "6000 mAh"],
+    color: "#f5010c",
+    href: "/smartphones",
   },
   {
-    name: 'MacBook Pro M4 Pro',
-    brand: 'Apple',
-    price: 1999,
-    href: '/laptops/apple-macbook-pro-14-m4-pro',
-    badge: 'Editors Choice',
-    badgeColor: 'bg-green-500/20 text-green-400 border-green-500/30',
-    score: 3800,
+    name: "Google Pixel 9a",
+    brand: "Google",
+    date: "May 2025",
+    price: "₹49,999",
+    tag: "New",
+    image: "https://fdn2.gsmarena.com/vv/bigpics/google-pixel-9a-12517.jpg",
+    highlights: ["Tensor G4", "48MP camera", "7 years updates", "IP67"],
+    color: "#4285f4",
+    href: "/smartphones",
   },
-]
+  {
+    name: "Xiaomi 15 Ultra",
+    brand: "Xiaomi",
+    date: "March 2025",
+    price: "₹1,04,999",
+    tag: "New",
+    image: "https://fdn2.gsmarena.com/vv/bigpics/xiaomi-15-ultra-12456.jpg",
+    highlights: ["Snapdragon 8 Elite", "Leica 200MP camera", "90W wireless", "IP68"],
+    color: "#ff6900",
+    href: "/smartphones",
+  },
+];
+
+const latestLaptops = [
+  {
+    name: "MacBook Air 13 M4",
+    brand: "Apple",
+    date: "March 2025",
+    price: "₹99,900",
+    tag: "Just Launched",
+    image: "https://placehold.co/280x180/1d1d1f/ffffff?text=MacBook+Air+M4",
+    highlights: ["Apple M4 chip", "Up to 32GB RAM", "18-hr battery", "Fanless design"],
+    color: "#1d1d1f",
+    href: "/laptops",
+  },
+  {
+    name: "Dell XPS 13 9350",
+    brand: "Dell",
+    date: "April 2025",
+    price: "₹1,24,990",
+    tag: "New",
+    image: "https://placehold.co/280x180/0076CE/ffffff?text=Dell+XPS+13",
+    highlights: ["Intel Core Ultra 7", "OLED 2.8K display", "1.16 kg", "Thunderbolt 4"],
+    color: "#0076ce",
+    href: "/laptops",
+  },
+  {
+    name: "ASUS ROG Zephyrus G16",
+    brand: "ASUS",
+    date: "May 2025",
+    price: "₹1,54,990",
+    tag: "New",
+    image: "https://placehold.co/280x180/00539C/ffffff?text=ROG+Zephyrus+G16",
+    highlights: ["RTX 4080 16GB", "240Hz OLED display", "AMD Ryzen 9", "AniMe Matrix"],
+    color: "#00539c",
+    href: "/laptops",
+  },
+];
+
+const upcomingDevices = [
+  {
+    name: "iPhone 17 Pro",
+    brand: "Apple",
+    category: "Smartphone",
+    expectedDate: "September 2025",
+    status: "Rumoured",
+    image: "https://placehold.co/64x64/1d1d1f/ffffff?text=i17",
+    leaks: [
+      "A19 Pro chip (2nm TSMC)",
+      "48MP periscope telephoto upgrade",
+      "Thinner chassis — sub 6.5mm",
+      "New vertical camera bar design",
+      "ProMotion always-on with Apple Intelligence",
+    ],
+    color: "#1d1d1f",
+  },
+  {
+    name: "Samsung Galaxy S26 Ultra",
+    brand: "Samsung",
+    category: "Smartphone",
+    expectedDate: "January 2026",
+    status: "Rumoured",
+    image: "https://placehold.co/64x64/1428a0/ffffff?text=S26",
+    leaks: [
+      "Snapdragon 8 Elite 2nd Gen",
+      "Under-display front camera",
+      "200MP main + 50MP 10x periscope",
+      "Built-in S Pen with haptic feedback",
+      "6200 mAh battery — 65W charging",
+    ],
+    color: "#1428a0",
+  },
+  {
+    name: "Google Pixel 10 Pro",
+    brand: "Google",
+    category: "Smartphone",
+    expectedDate: "October 2025",
+    status: "Rumoured",
+    image: "https://placehold.co/64x64/4285f4/ffffff?text=P10",
+    leaks: [
+      "Tensor G5 chip (TSMC 3nm)",
+      "Satellite connectivity",
+      "Advanced Gemini AI integration",
+      "Improved thermal management",
+      "50MP satellite + 48MP ultrawide",
+    ],
+    color: "#4285f4",
+  },
+  {
+    name: "MacBook Pro 14 M5",
+    brand: "Apple",
+    category: "Laptop",
+    expectedDate: "Late 2025",
+    status: "Expected",
+    image: "https://placehold.co/64x64/1d1d1f/ffffff?text=M5",
+    leaks: [
+      "Apple M5 chip (3nm enhanced)",
+      "Up to 256GB unified memory",
+      "Improved miniLED display",
+      "USB4 Gen 4 ports",
+      "Longer battery life than M4",
+    ],
+    color: "#555555",
+  },
+  {
+    name: "OnePlus 14",
+    brand: "OnePlus",
+    category: "Smartphone",
+    expectedDate: "December 2025",
+    status: "Rumoured",
+    image: "https://placehold.co/64x64/f5010c/ffffff?text=OP14",
+    leaks: [
+      "Snapdragon 8 Elite Gen 2",
+      "150W SuperVOOC charging",
+      "Hasselblad triple camera",
+      "Under-display fingerprint",
+      "IP68 water resistance",
+    ],
+    color: "#f5010c",
+  },
+  {
+    name: "Dell XPS 15 2025",
+    brand: "Dell",
+    category: "Laptop",
+    expectedDate: "Q3 2025",
+    status: "Expected",
+    image: "https://placehold.co/64x64/0076CE/ffffff?text=XPS",
+    leaks: [
+      "Intel Core Ultra 9 285H",
+      "RTX 5070 graphics",
+      "OLED 4K 120Hz display",
+      "Thunderbolt 5 ports",
+      "Up to 64GB DDR5 RAM",
+    ],
+    color: "#0076ce",
+  },
+];
+
+const statusStyle: Record<string, string> = {
+  "Rumoured": "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  "Expected": "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
+  "Confirmed": "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+};
+
+const categoryIcon: Record<string, ElementType> = {
+  Smartphone: Smartphone,
+  Laptop: Laptop,
+};
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-bg">
-        {/* Three.js background */}
-        <HeroSceneWrapper />
-
-        {/* Grid pattern */}
-        <div className="absolute inset-0 bg-grid opacity-50" />
-
-        {/* Content */}
-        <div className="relative z-10 max-w-5xl mx-auto px-4 text-center pt-20">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-blue-500/20 text-sm text-blue-300 mb-8">
-            <Zap className="w-4 h-4 text-blue-400" />
-            AI-Powered Tech Intelligence Platform
-          </div>
-
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight tracking-tight">
-            Compare Any
-            <br />
-            <span className="gradient-text">Tech Product</span>
-            <br />
-            Intelligently
-          </h1>
-
-          <p className="text-xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Side-by-side comparisons with AI-generated verdicts. Smartphones,
-            laptops, and AI tools — find what&apos;s right for you.
-          </p>
-
-          {/* Search Bar */}
-          <div className="mb-8">
-            <SearchBar placeholder="Search iPhone 16 Pro, ChatGPT, MacBook Pro M4..." />
-          </div>
-
-          {/* Quick links */}
-          <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
-            <span className="text-slate-600">Popular:</span>
-            {trendingComparisons.slice(0, 3).map((c) => (
-              <Link
-                key={c.href}
-                href={c.href}
-                className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                {c.title}
-              </Link>
-            ))}
-          </div>
+    <div className="max-w-7xl mx-auto px-4 pb-16">
+      {/* Hero */}
+      <section className="py-16 md:py-24 text-center">
+        <div className="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 rounded-full px-4 py-1.5 mb-6">
+          <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
+          <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">
+            Updated May 2025
+          </span>
         </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-600 animate-bounce">
-          <div className="w-6 h-10 rounded-full border-2 border-white/10 flex items-start justify-center p-1">
-            <div className="w-1 h-3 bg-blue-500 rounded-full animate-pulse" />
-          </div>
+        <h1 className="text-4xl md:text-6xl font-bold text-[var(--text)] mb-5 leading-tight tracking-tight">
+          Compare Tech,{" "}
+          <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+            Make Better Decisions
+          </span>
+        </h1>
+        <p className="text-lg text-[var(--text-muted)] max-w-2xl mx-auto mb-10 leading-relaxed">
+          Side-by-side spec comparisons for smartphones, laptops, and AI tools. No fluff — just the data you need to choose wisely.
+        </p>
+        <div className="flex flex-wrap gap-3 justify-center">
+          {categories.map(({ href, title, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition-all hover:scale-105 shadow-lg shadow-indigo-500/20"
+            >
+              <Icon className="w-4 h-4" />
+              Compare {title}
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Categories Section */}
-      <section className="py-24 px-4 bg-grid relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Browse by <span className="gradient-text">Category</span>
+      {/* Category Cards */}
+      <section className="mb-20">
+        <h2 className="text-2xl font-bold text-[var(--text)] mb-8 flex items-center gap-2">
+          <Zap className="w-5 h-5 text-indigo-600" />
+          Choose a Category
+        </h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {categories.map(({ href, icon: Icon, title, description, count, bg, border, iconBg, iconColor, color }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`group relative rounded-2xl border p-6 ${bg} ${border} hover:shadow-lg transition-all duration-300 hover:-translate-y-1`}
+            >
+              <div className={`w-12 h-12 rounded-xl ${iconBg} flex items-center justify-center mb-4`}>
+                <Icon className={`w-6 h-6 ${iconColor}`} />
+              </div>
+              <div className="text-xs font-semibold text-[var(--text-muted)] mb-2">{count}</div>
+              <h3 className="text-xl font-bold text-[var(--text)] mb-2">{title}</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-4">{description}</p>
+              <div className={`inline-flex items-center gap-1.5 text-sm font-semibold bg-gradient-to-r ${color} bg-clip-text text-transparent group-hover:gap-2.5 transition-all`}>
+                Start Comparing <ArrowRight className={`w-4 h-4 ${iconColor}`} />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Popular Comparisons */}
+      <section className="mb-20">
+        <h2 className="text-2xl font-bold text-[var(--text)] mb-2 flex items-center gap-2">
+          <Star className="w-5 h-5 text-amber-500" />
+          Popular Comparisons
+        </h2>
+        <p className="text-[var(--text-muted)] text-sm mb-8">Most searched comparisons by our users</p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {allPopular.map(({ slug, label, category, href }) => (
+            <Link
+              key={slug}
+              href={href}
+              className="group flex items-center justify-between gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-md transition-all"
+            >
+              <div>
+                <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-2 ${categoryBadge[category]}`}>
+                  {category}
+                </span>
+                <p className="text-sm font-medium text-[var(--text)] leading-tight">{label}</p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Latest Launched Smartphones */}
+      <section className="mb-20">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2">
+              <Flame className="w-5 h-5 text-orange-500" />
+              Latest Launched Smartphones
             </h2>
-            <p className="text-slate-400 max-w-xl mx-auto">
-              Comprehensive specs, benchmarks, and AI-powered comparisons across all major tech categories.
-            </p>
+            <p className="text-[var(--text-muted)] text-sm mt-1">Hot off the press — freshly released phones</p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {categories.map((cat) => (
-              <Link
-                key={cat.href}
-                href={cat.href}
-                className={`glass-card p-8 flex flex-col items-start gap-4 border ${cat.border} transition-all duration-300 group`}
-              >
-                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${cat.gradient} flex items-center justify-center border ${cat.border}`}>
-                  <cat.icon className={`w-7 h-7 ${cat.iconColor}`} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-xl text-white">{cat.title}</h3>
-                    <span className="text-xs text-slate-500">{cat.count}</span>
-                  </div>
-                  <p className="text-slate-400 text-sm">{cat.description}</p>
-                </div>
-                <div className={`flex items-center gap-1 text-sm font-medium ${cat.iconColor} mt-auto group-hover:gap-2 transition-all`}>
-                  Explore
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </Link>
-            ))}
-          </div>
+          <Link href="/smartphones" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+            Compare all <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {latestPhones.map((phone) => (
+            <Link
+              key={phone.name}
+              href={phone.href}
+              className="group rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+            >
+              <div className="relative h-44 flex items-center justify-center p-4" style={{ backgroundColor: phone.color + "12" }}>
+                <span className="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full text-white" style={{ backgroundColor: phone.color }}>
+                  {phone.tag}
+                </span>
+                <FallbackImage
+                  src={phone.image}
+                  fallbackSrc={`https://placehold.co/100x140/${phone.color.replace("#", "")}/ffffff?text=${encodeURIComponent(phone.brand)}`}
+                  alt={phone.name}
+                  width={100}
+                  height={140}
+                  className="object-contain h-36 w-auto drop-shadow-xl group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                  <Clock className="w-3 h-3" /> {phone.date}
+                </p>
+                <p className="font-bold text-[var(--text)] text-sm leading-tight mb-1">{phone.name}</p>
+                <p className="text-indigo-600 font-semibold text-sm mb-3">{phone.price}</p>
+                <ul className="space-y-1">
+                  {phone.highlights.map((h) => (
+                    <li key={h} className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                      <span className="w-1 h-1 rounded-full bg-indigo-400 shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="py-24 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h2 className="text-3xl font-bold text-white mb-2">
-                Editor&apos;s <span className="gradient-text">Picks</span>
-              </h2>
-              <p className="text-slate-400">Handpicked top performers</p>
-            </div>
+      {/* Latest Launched Laptops */}
+      <section className="mb-20">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2">
+              <Flame className="w-5 h-5 text-sky-500" />
+              Latest Launched Laptops
+            </h2>
+            <p className="text-[var(--text-muted)] text-sm mt-1">The newest machines worth your attention</p>
           </div>
+          <Link href="/laptops" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+            Compare all <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {latestLaptops.map((laptop) => (
+            <Link
+              key={laptop.name}
+              href={laptop.href}
+              className="group rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+            >
+              <div className="relative h-40 flex items-center justify-center p-4" style={{ backgroundColor: laptop.color + "12" }}>
+                <span className="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full text-white" style={{ backgroundColor: laptop.color }}>
+                  {laptop.tag}
+                </span>
+                <FallbackImage
+                  src={laptop.image}
+                  fallbackSrc={`https://placehold.co/220x130/${laptop.color.replace("#", "")}/ffffff?text=${encodeURIComponent(laptop.brand)}`}
+                  alt={laptop.name}
+                  width={220}
+                  height={130}
+                  className="object-contain h-28 w-auto drop-shadow-lg group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                  <Clock className="w-3 h-3" /> {laptop.date}
+                </p>
+                <p className="font-bold text-[var(--text)] text-sm leading-tight mb-1">{laptop.name}</p>
+                <p className="text-indigo-600 font-semibold text-sm mb-3">{laptop.price}</p>
+                <ul className="space-y-1">
+                  {laptop.highlights.map((h) => (
+                    <li key={h} className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                      <span className="w-1 h-1 rounded-full bg-sky-400 shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredProducts.map((product) => (
-              <Link key={product.href} href={product.href}>
-                <div className="glass-card p-6 flex flex-col gap-4 h-full">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
-                        {product.brand}
-                      </p>
-                      <h3 className="font-semibold text-white text-lg">{product.name}</h3>
+      {/* Upcoming Devices */}
+      <section className="mb-4">
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2">
+            <CalendarClock className="w-5 h-5 text-violet-500" />
+            Upcoming Devices
+          </h2>
+          <p className="text-[var(--text-muted)] text-sm mt-1">Leaks, rumours & confirmed launches to watch out for</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {upcomingDevices.map((device) => {
+            const CatIcon = categoryIcon[device.category] ?? Smartphone;
+            return (
+              <article
+                key={device.name}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800 transition-all"
+              >
+                {/* Header */}
+                <div className="flex items-start gap-3 mb-4">
+                  <FallbackImage
+                    src={device.image}
+                    fallbackSrc={`https://placehold.co/48x48/${device.color.replace("#", "")}/ffffff?text=${encodeURIComponent(device.brand[0])}`}
+                    alt={device.name}
+                    width={48}
+                    height={48}
+                    className="w-12 h-12 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusStyle[device.status]}`}>
+                        {device.status}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                        <CatIcon className="w-3 h-3" /> {device.category}
+                      </span>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${product.badgeColor}`}>
-                      {product.badge}
+                    <p className="font-bold text-[var(--text)] text-sm leading-tight">{device.name}</p>
+                    <p className="text-xs text-[var(--text-muted)] flex items-center gap-1 mt-0.5">
+                      <CalendarClock className="w-3 h-3" /> Expected {device.expectedDate}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Divider */}
+                <div className="border-t border-[var(--border)] mb-4" />
+
+                {/* Leaks */}
+                <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2.5">What we know so far</p>
+                <ul className="space-y-1.5">
+                  {device.leaks.map((leak) => (
+                    <li key={leak} className="text-sm text-[var(--text)] flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: device.color }} />
+                      {leak}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Disclaimer */}
+        <p className="mt-6 text-xs text-[var(--text-muted)] text-center">
+          * Upcoming device info is based on leaks & industry rumours. Specs may change at launch.
+        </p>
+      </section>
+
+      {/* Blog Preview */}
+      <section className="mt-20 mb-4">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-indigo-600" /> From the Blog
+            </h2>
+            <p className="text-[var(--text-muted)] text-sm mt-1">Reviews, leaks, guides & comparisons</p>
+          </div>
+          <Link href="/blog" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+            All articles <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {blogPosts.slice(0, 3).map((post) => {
+            const catStyle: Record<string, string> = {
+              Smartphones: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300",
+              Laptops: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
+              "AI Tools": "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+              Comparison: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+            };
+            return (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="group rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] overflow-hidden hover:shadow-lg hover:border-indigo-300 dark:hover:border-indigo-700 hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="h-44 overflow-hidden">
+                  <FallbackImage
+                    src={post.image}
+                    fallbackSrc={`https://placehold.co/400x220/4f46e5/ffffff?text=Blog`}
+                    alt={post.title}
+                    width={400}
+                    height={220}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${catStyle[post.category]}`}>
+                      {post.category}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)] flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {post.readTime}
                     </span>
                   </div>
-
-                  <div className="flex items-end justify-between mt-auto pt-4 border-t border-white/5">
-                    <div>
-                      <p className="text-xs text-slate-500">Starting from</p>
-                      <p className="text-2xl font-bold gradient-text">${product.price}/mo</p>
-                    </div>
-                    {product.score && (
-                      <div className="flex items-center gap-1 text-sm">
-                        <TrendingUp className="w-4 h-4 text-green-400" />
-                        <span className="text-green-400 font-medium">{product.score.toLocaleString()}</span>
-                      </div>
-                    )}
-                  </div>
+                  <h3 className="font-bold text-[var(--text)] text-sm leading-snug mb-2 group-hover:text-indigo-600 transition-colors">
+                    {post.title}
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">{post.excerpt}</p>
                 </div>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </section>
 
-      {/* Trending Comparisons */}
-      <section className="py-24 px-4 bg-white/[0.02] border-y border-white/5">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h2 className="text-3xl font-bold text-white mb-2">
-                Trending <span className="gradient-text">Comparisons</span>
-              </h2>
-              <p className="text-slate-400">Most viewed head-to-head battles</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {trendingComparisons.map((comp, i) => (
-              <Link
-                key={comp.href}
-                href={comp.href}
-                className="flex items-center justify-between p-5 glass-card group"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="text-2xl font-bold text-slate-700 w-8">{i + 1}</span>
-                  <div>
-                    <p className="font-medium text-white group-hover:text-blue-400 transition-colors">
-                      {comp.title}
-                    </p>
-                    <p className="text-xs text-slate-500">{comp.category}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-slate-500 flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    {comp.views} views
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-blue-400 transition-colors group-hover:translate-x-1" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="glass-card p-12 relative overflow-hidden gradient-border">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 pointer-events-none" />
-            <div className="relative z-10">
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-                Ready to Find Your Perfect Tech?
-              </h2>
-              <p className="text-slate-400 mb-8 max-w-xl mx-auto">
-                Join thousands of users who use TechCompare to make smarter tech buying decisions.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  href="/smartphones"
-                  className="px-8 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium hover:opacity-90 transition-opacity shadow-lg shadow-blue-500/25"
-                >
-                  Start Comparing
-                </Link>
-                <Link
-                  href="/blog"
-                  className="px-8 py-3 rounded-xl glass border border-white/10 text-white font-medium hover:bg-white/10 transition-colors"
-                >
-                  Read Reviews
-                </Link>
-              </div>
-            </div>
-          </div>
+        <div className="mt-6 text-center sm:hidden">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700">
+            View all articles <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
     </div>
-  )
+  );
 }

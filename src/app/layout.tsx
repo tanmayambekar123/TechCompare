@@ -1,65 +1,104 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import Navigation from '@/components/Navigation'
-import Footer from '@/components/Footer'
+import type { Metadata } from "next";
+import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import Navbar from "@/components/Navbar";
+import BackToTop from "@/components/BackToTop";
+import JsonLd from "@/components/JsonLd";
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
+const BASE = "https://techcompare.in";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE),
   title: {
-    default: 'TechCompare - AI-Powered Tech Comparison Platform',
-    template: '%s | TechCompare',
+    default: "TechCompare — Compare Smartphones, Laptops & AI Tools",
+    template: "%s | TechCompare",
   },
   description:
-    'Compare smartphones, laptops, and AI tools side-by-side with AI-powered insights. Find the best tech for your needs.',
-  keywords: [
-    'tech comparison',
-    'smartphone comparison',
-    'laptop comparison',
-    'AI tools comparison',
-    'best phone',
-    'best laptop',
-  ],
-  authors: [{ name: 'TechCompare' }],
-  creator: 'TechCompare',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+    "Compare the latest smartphones, laptops, and AI tools side by side. Detailed specs, features, prices, and expert comparisons to help you choose the best tech in India.",
+  keywords: ["smartphone comparison", "laptop comparison", "AI tools comparison", "best phone India", "best laptop India", "tech specs 2025"],
   openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'TechCompare',
+    siteName: "TechCompare",
+    type: "website",
+    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "TechCompare" }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@techcompare',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-    },
-  },
-}
+  twitter: { card: "summary_large_image" },
+  alternates: { canonical: BASE },
+};
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col antialiased" style={{ background: '#0a0f1e', color: '#f1f5f9' }}>
-        <Navigation />
-        <main className="flex-1">{children}</main>
-        <Footer />
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen antialiased bg-[var(--bg)] text-[var(--text)]">
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "TechCompare",
+          "url": BASE,
+          "description": "Compare smartphones, laptops & AI tools side by side",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": `${BASE}/smartphones?compare={search_term}`,
+            "query-input": "required name=search_term"
+          }
+        }} />
+        <ThemeProvider>
+          <Navbar />
+          <main>{children}</main>
+          <footer className="border-t border-[var(--border)] mt-20">
+            <div className="max-w-7xl mx-auto px-4 py-10">
+              <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                  <p className="font-bold text-[var(--text)] mb-3">TechCompare</p>
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">Side-by-side tech comparisons for smarter buying decisions. Smartphones, laptops & AI tools.</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-[var(--text)] text-sm mb-3">Compare</p>
+                  <div className="space-y-2">
+                    {[["Smartphones", "/smartphones"], ["Laptops", "/laptops"], ["AI Tools", "/ai-tools"]].map(([label, href]) => (
+                      <a key={href} href={href} className="block text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors">{label}</a>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="font-semibold text-[var(--text)] text-sm mb-3">Best Of</p>
+                  <div className="space-y-2">
+                    {[
+                      ["Phones Under ₹15K", "/best-phones-under-15000"],
+                      ["Phones Under ₹20K", "/best-phones-under-20000"],
+                      ["Phones Under ₹25K", "/best-phones-under-25000"],
+                      ["Phones Under ₹30K", "/best-phones-under-30000"],
+                      ["Phones Under ₹50K", "/best-phones-under-50000"],
+                      ["Phones Under ₹1L", "/best-phones-under-100000"],
+                      ["Best Camera Phones", "/best-phones-for-camera"],
+                      ["Best Battery Phones", "/best-phones-for-battery-life"],
+                      ["Best Gaming Phones", "/best-phones-for-gaming"],
+                      ["Laptops Under ₹50K", "/best-laptops-under-50000"],
+                      ["Laptops Under ₹70K", "/best-laptops-under-70000"],
+                      ["Laptops for Students", "/best-laptops-for-students"],
+                      ["Gaming Laptops", "/best-laptops-for-gaming"],
+                    ].map(([label, href]) => (
+                      <a key={href} href={href} className="block text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors">{label}</a>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="font-semibold text-[var(--text)] text-sm mb-3">Read</p>
+                  <div className="space-y-2">
+                    {[["Blog", "/blog"], ["iPhone 17 Pro Leaks", "/blog/iphone-17-pro-everything-we-know"], ["ChatGPT vs Claude", "/blog/chatgpt-vs-claude-vs-gemini-2025"]].map(([label, href]) => (
+                      <a key={href} href={href} className="block text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors">{label}</a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="border-t border-[var(--border)] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+                <p>© 2025 TechCompare. All specs for reference only.</p>
+                <p>Built with Next.js · Updated May 2025</p>
+              </div>
+            </div>
+          </footer>
+          <BackToTop />
+        </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }
