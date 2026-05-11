@@ -1,7 +1,7 @@
 import type { ElementType } from "react";
 import Link from "next/link";
 import FallbackImage from "@/components/FallbackImage";
-import { Smartphone, Laptop, Bot, ArrowRight, Star, TrendingUp, Zap, Clock, Flame, CalendarClock, BookOpen } from "lucide-react";
+import { Smartphone, Laptop, Bot, ArrowRight, Star, TrendingUp, Zap, Clock, Flame, CalendarClock, BookOpen, Search } from "lucide-react";
 import { popularComparisons } from "@/data/phones";
 import { popularLaptopComparisons } from "@/data/laptops";
 import { popularAIComparisons } from "@/data/aitools";
@@ -255,23 +255,42 @@ export default function HomePage() {
   return (
     <div className="max-w-7xl mx-auto px-4 pb-16">
       {/* Hero */}
-      <section className="py-16 md:py-24 text-center">
+      <section className="py-14 md:py-20 text-center">
         <div className="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 rounded-full px-4 py-1.5 mb-6">
           <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
           <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">
-            Updated May 2025
+            Updated May 2025 · 82+ Pages
           </span>
         </div>
-        <h1 className="text-4xl md:text-6xl font-bold text-[var(--text)] mb-5 leading-tight tracking-tight">
-          Compare Tech,{" "}
+
+        <h1 className="text-4xl md:text-6xl font-bold text-[var(--text)] mb-4 leading-tight tracking-tight">
+          #1 Place to Compare{" "}
           <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-            Make Better Decisions
+            Smartphones, Laptops & AI
           </span>
         </h1>
-        <p className="text-lg text-[var(--text-muted)] max-w-2xl mx-auto mb-10 leading-relaxed">
-          Side-by-side spec comparisons for smartphones, laptops, and AI tools. No fluff — just the data you need to choose wisely.
+
+        <p className="text-lg text-[var(--text-muted)] max-w-2xl mx-auto mb-4 leading-relaxed">
+          Find the <strong className="text-[var(--text)]">best smartphone</strong> in India 2025, compare laptops side-by-side, or pick the right AI tool — all in one place.
         </p>
-        <div className="flex flex-wrap gap-3 justify-center">
+
+        {/* Stats row */}
+        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--text-muted)] mb-8">
+          {[
+            { val: "38+", label: "Smartphones" },
+            { val: "15+", label: "Laptops" },
+            { val: "8",   label: "AI Tools" },
+            { val: "82",  label: "SEO Pages" },
+          ].map(({ val, label }) => (
+            <div key={label} className="flex items-center gap-1.5">
+              <span className="font-bold text-[var(--text)] text-base">{val}</span>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Primary CTAs */}
+        <div className="flex flex-wrap gap-3 justify-center mb-10">
           {categories.map(({ href, title, icon: Icon }) => (
             <Link
               key={href}
@@ -282,6 +301,35 @@ export default function HomePage() {
               Compare {title}
             </Link>
           ))}
+        </div>
+
+        {/* Trending searches */}
+        <div className="max-w-3xl mx-auto">
+          <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3 flex items-center justify-center gap-1.5">
+            <Search className="w-3.5 h-3.5" /> Trending searches
+          </p>
+          <div className="flex flex-wrap gap-2 justify-center">
+            {[
+              { label: "Best smartphones 2025", href: "/smartphones/all" },
+              { label: "iPhone 16 Pro vs S25 Ultra", href: "/compare/iphone-16-pro-vs-samsung-galaxy-s25-ultra" },
+              { label: "Best phones under ₹30K", href: "/best-phones-under-30000" },
+              { label: "Best phones under ₹20K", href: "/best-phones-under-20000" },
+              { label: "Best camera phone 2025", href: "/best-phones-for-camera" },
+              { label: "ChatGPT vs Claude", href: "/ai-tools?compare=chatgpt,claude" },
+              { label: "Best gaming laptop India", href: "/best-laptops-for-gaming" },
+              { label: "Best laptop under ₹50K", href: "/best-laptops-under-50000" },
+              { label: "OnePlus 13 vs Pixel 9 Pro", href: "/smartphones?compare=oneplus-13,google-pixel-9-pro" },
+              { label: "Best 5G phone under ₹15K", href: "/best-phones-under-15000" },
+            ].map(({ label, href }) => (
+              <Link
+                key={label}
+                href={href}
+                className="text-xs px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-all"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

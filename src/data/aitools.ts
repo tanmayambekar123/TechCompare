@@ -334,6 +334,7 @@ export const aiToolSpecLabels: { key: keyof AITool; label: string }[] = [
   { key: "apiAvailable", label: "API Available" },
   { key: "multimodal", label: "Multimodal" },
   { key: "bestFor", label: "Best For" },
+  { key: "launchDate", label: "Launch Date" },
 ];
 
 export const popularAIComparisons = [

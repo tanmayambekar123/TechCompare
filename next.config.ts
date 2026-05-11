@@ -7,6 +7,27 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "placehold.co" },
       { protocol: "https", hostname: "upload.wikimedia.org" },
     ],
+    // Serve modern formats (WebP/AVIF) automatically
+    formats: ["image/avif", "image/webp"],
+    // Cache images for 60 days
+    minimumCacheTTL: 60 * 60 * 24 * 60,
+  },
+
+  // Compress responses
+  compress: true,
+
+  async headers() {
+    return [
+      // Security + cache for SSG HTML pages
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" },
+        ],
+      },
+    ];
   },
 };
 

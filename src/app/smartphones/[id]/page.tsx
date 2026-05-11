@@ -4,6 +4,7 @@ import { CheckCircle2, Star, ArrowLeft, Trophy, Calendar, ShoppingCart, External
 import FallbackImage from "@/components/FallbackImage";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
+import PriceCounter from "@/components/PriceCounter";
 import { phones, specLabels } from "@/data/phones";
 
 const BASE = "https://techcompare.in";
@@ -108,7 +109,7 @@ export default async function PhoneDetailPage({ params }: { params: Promise<{ id
             <div className="p-5">
               <p className="text-xs font-semibold text-[var(--text-muted)] mb-1">{phone.brand}</p>
               <p className="text-xl font-bold text-[var(--text)] mb-2">{phone.model}</p>
-              <p className="text-3xl font-black text-indigo-600">₹{phone.price.toLocaleString("en-IN")}</p>
+              <PriceCounter value={phone.price} className="text-3xl font-black text-indigo-600" />
             </div>
           </div>
 

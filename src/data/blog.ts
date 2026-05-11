@@ -2,7 +2,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
-  category: "Smartphones" | "Laptops" | "AI Tools" | "Comparison";
+  category: "Smartphones" | "Laptops" | "AI Tools" | "Comparison" | "Processors" | "Tablets" | "Earphones";
   date: string;
   readTime: string;
   image: string;
@@ -267,6 +267,286 @@ The Pixel 9a is one of the best phones you can buy under ₹50,000 in India. The
 
 **Buy if**: You want the best camera experience under ₹50K and value pure Android.
 **Skip if**: You need fast charging or a telephoto lens.
+    `.trim(),
+  },
+
+  // ── New posts ────────────────────────────────────────────────
+  {
+    slug: "snapdragon-8-elite-vs-apple-a18-pro",
+    title: "Snapdragon 8 Elite vs Apple A18 Pro: Which is Faster in 2025?",
+    excerpt: "The two most powerful mobile chips of 2025 go head to head. Benchmarks, gaming, AI performance and real-world usage — who wins?",
+    category: "Processors",
+    date: "April 10, 2025",
+    readTime: "8 min read",
+    image: "https://placehold.co/800x400/3253DC/ffffff?text=SD8+Elite+vs+A18+Pro",
+    content: `
+## Snapdragon 8 Elite vs Apple A18 Pro
+
+Two chips define flagship performance in 2025. Let's break them down.
+
+### Single-Core Performance
+Apple A18 Pro wins single-core — Apple's custom Arm cores outpace Qualcomm's Oryon by ~8%. In apps that run on one core, iPhone 16 Pro feels snappier.
+
+### Multi-Core Performance
+Snapdragon 8 Elite wins multi-core. The 8-Oryon-core configuration beats A18 Pro by ~10% in sustained workloads. Better for heavy multitasking.
+
+### Gaming
+Both are exceptional. Snapdragon has **Adreno 830** (hardware ray tracing, better thermal on Android). Apple A18 Pro has **6-core GPU** better optimised for Metal API — games look stunning on iOS.
+
+### AI Performance
+- **Snapdragon 8 Elite**: 45 TOPS (Hexagon NPU)
+- **Apple A18 Pro**: 38 TOPS (Neural Engine)
+
+Snapdragon wins on paper, but Apple's real-world on-device AI (Apple Intelligence) is more mature.
+
+### Efficiency
+Apple A18 Pro is more power efficient — TSMC 3nm N3E is better tuned. iPhones last longer despite smaller batteries.
+
+### Verdict
+- **Best raw performance**: Snapdragon 8 Elite (multi-core, sustained)
+- **Best single-task speed**: Apple A18 Pro
+- **Best efficiency**: Apple A18 Pro
+- **Best AI on paper**: Snapdragon 8 Elite
+- **Best real-world AI**: Apple A18 Pro (Apple Intelligence)
+    `.trim(),
+  },
+  {
+    slug: "best-5g-phones-india-2025",
+    title: "Best 5G Phones in India 2025 — All Budgets",
+    excerpt: "5G is everywhere in India now. From ₹10,000 to ₹1,30,000 — we've picked the best 5G phone at every price point.",
+    category: "Smartphones",
+    date: "May 2, 2025",
+    readTime: "10 min read",
+    image: "https://placehold.co/800x400/4f46e5/ffffff?text=Best+5G+Phones+India+2025",
+    content: `
+## Best 5G Phones in India 2025 — Every Budget
+
+5G coverage has expanded massively in India. Here's the best 5G phone at every price point.
+
+### Under ₹15,000
+**Redmi 13 5G — ₹12,999**
+Snapdragon 4 Gen 2, 90Hz display, 5030mAh battery. Best entry 5G phone.
+
+### Under ₹20,000
+**OnePlus Nord CE4 Lite — ₹19,999**
+80W charging, AMOLED display, Snapdragon 695. Outstanding value.
+
+### Under ₹30,000
+**Motorola Edge 50 Pro — ₹31,999 (often on sale)**
+125W charging, IP68, 144Hz pOLED. Best mid-range 5G.
+
+### Under ₹50,000
+**Google Pixel 9 — ₹69,999**
+Best camera + 7 years updates. Splurge if you can.
+
+### Under ₹70,000
+**OnePlus 13 — ₹69,999**
+Snapdragon 8 Elite, 100W charging, 6000mAh. Best value flagship.
+
+### Flagship (₹1L+)
+**iPhone 16 Pro — ₹1,34,900**
+A18 Pro, best video recording, titanium build.
+
+### Our Top Pick Overall
+For most Indians: **Motorola Edge 50 Pro** — IP68, 125W charging, and a gorgeous 144Hz display at ₹28K during sales.
+    `.trim(),
+  },
+  {
+    slug: "ipad-vs-android-tablet-2025",
+    title: "iPad vs Android Tablet in 2025: Which Should You Buy?",
+    excerpt: "iPad Pro vs Galaxy Tab S10 Ultra vs OnePlus Pad 2 — we compare the three tablet ecosystems to help you pick the right one for India.",
+    category: "Tablets",
+    date: "April 18, 2025",
+    readTime: "9 min read",
+    image: "https://placehold.co/800x400/1428a0/ffffff?text=iPad+vs+Android+Tablet+2025",
+    content: `
+## iPad vs Android Tablet 2025
+
+The tablet market is heating up. Here's how to decide.
+
+### Why Choose iPad?
+- **Best apps** — most tablet-optimised apps are iOS first
+- **Longest software support** (6+ years)
+- **Best chip** (M4) — no Android tablet comes close in performance
+- **Best for creative work** — Apple Pencil Pro + Procreate + Logic
+- **Downsides**: Expensive, no file manager freedom, no USB external drives (Pro only)
+
+### Why Choose Samsung Tab?
+- **S Pen included** (no extra cost)
+- **DeX desktop mode** — connect to monitor, use like a PC
+- **Better multitasking** than iPad
+- **More ports** — microSD slot, better USB-C
+- **7 years OS updates** — matching iPad longevity
+
+### Why Choose OnePlus Pad 2?
+- **Best value** — Snapdragon 8 Gen 3 at ₹50K
+- **Fastest display** (144Hz)
+- **67W fast charging**
+- **Smart Crossing** with OnePlus phones
+
+### Our Recommendation
+- **Professional**: iPad Pro M4 — no contest
+- **Android ecosystem**: Samsung Tab S10 Ultra (S Pen + DeX = laptop replacement)
+- **Value**: OnePlus Pad 2 — flagship chip at mid-range price
+    `.trim(),
+  },
+  {
+    slug: "best-anc-earphones-india-2025",
+    title: "Best ANC Earphones in India 2025 — All Budgets",
+    excerpt: "ANC earphones have gotten incredible at every price. From ₹1,299 boAt to ₹24,900 AirPods Pro — we rank the best for India.",
+    category: "Earphones",
+    date: "March 28, 2025",
+    readTime: "7 min read",
+    image: "https://placehold.co/800x400/101010/ffffff?text=Best+ANC+Earphones+2025",
+    content: `
+## Best ANC Earphones in India 2025
+
+Noise cancellation used to cost ₹30,000. Not anymore.
+
+### Best Under ₹2,000
+**Noise Buds VS404 — ₹1,799**
+ANC at this price is shocking. -25dB, 40hrs battery, USB-C. Best budget ANC in India.
+
+### Best Under ₹5,000
+**Nothing Ear (a) — ₹4,499**
+Nothing's design + 42dB ANC + 42hrs battery. Stunning value.
+
+### Best Under ₹10,000
+**Nothing Ear (2) — ₹9,999**
+LHDC 5.0, -40dB ANC, wireless charging. Best under 10K.
+
+### Best Under ₹15,000
+**OnePlus Buds 3 Pro — ₹11,999**
+-49dB ANC at this price is unmatched. 43hrs battery. Best value overall.
+
+### Best Premium
+**Sony WF-1000XM5 — ₹19,990**
+Best-in-class ANC (-40dB), LDAC Hi-Res, best call quality. The gold standard for audio enthusiasts.
+
+### Best for iPhone Users
+**AirPods Pro 2 — ₹24,900**
+Adaptive Transparency, H2 chip, personalized spatial audio. Worth every rupee if you're in the Apple ecosystem.
+
+### Our Pick for Most People
+**OnePlus Buds 3 Pro** — -49dB ANC, 43hrs, wireless charging, great sound. Nothing else comes close at ₹12K.
+    `.trim(),
+  },
+  {
+    slug: "apple-m4-vs-intel-core-ultra-7-laptop",
+    title: "Apple M4 vs Intel Core Ultra 7: Which Laptop Chip Wins in 2025?",
+    excerpt: "MacBook vs Windows — the chip war continues. M4 vs Intel Core Ultra 7 165H in performance, battery, AI and value.",
+    category: "Processors",
+    date: "March 15, 2025",
+    readTime: "8 min read",
+    image: "https://placehold.co/800x400/1d1d1f/ffffff?text=M4+vs+Intel+Core+Ultra+7",
+    content: `
+## Apple M4 vs Intel Core Ultra 7 165H
+
+MacBook or Windows laptop? The chip is a big part of that answer.
+
+### Performance
+**M4 wins single-core** — Apple's custom cores are ~20% faster. **Intel wins in some multi-core** scenarios thanks to 16-core configuration, but M4 stays faster in sustained workloads (no throttling).
+
+### GPU Performance
+**M4 wins by a mile.** Intel's Arc Xe integrated GPU scores ~55 in our GPU benchmark vs M4's 90. For creative work, M4 is no contest.
+
+### AI Performance
+- **Intel Core Ultra 7**: 11 TOPS (dedicated NPU)
+- **Apple M4**: 38 TOPS (Neural Engine)
+
+M4 is 3× more powerful for AI tasks. On-device AI features run much faster.
+
+### Battery Life
+**M4 wins dramatically.** MacBook Air M4: 18 hours real-world. Laptops with Intel Core Ultra 7: 10-13 hours. That's the efficiency of TSMC 3nm vs Intel 4.
+
+### Price
+Intel laptops are cheaper — HP Spectre x360 with Core Ultra 7 at ₹1,34,990 vs MacBook Pro M4 at ₹1,68,900.
+
+### Verdict
+- **Best performance/watt**: Apple M4 (not close)
+- **Best for creative work**: Apple M4
+- **Best battery**: Apple M4
+- **Best if you need Windows**: Intel Core Ultra 7
+- **Best value Windows chip**: AMD Ryzen 9 8945HS
+    `.trim(),
+  },
+  {
+    slug: "best-budget-smartphones-india-2025",
+    title: "Best Budget Smartphones Under ₹15,000 in India (2025)",
+    excerpt: "You don't need to spend big for a great phone. These 5 phones under ₹15,000 offer 5G, AMOLED displays and big batteries.",
+    category: "Smartphones",
+    date: "April 25, 2025",
+    readTime: "6 min read",
+    image: "https://placehold.co/800x400/4f46e5/ffffff?text=Best+Phones+Under+15000",
+    content: `
+## Best Smartphones Under ₹15,000 in India (2025)
+
+The budget segment has never been this good. Here are the top picks.
+
+### 1. Redmi 13 5G — ₹12,999
+**Best Overall Budget 5G**
+Snapdragon 4 Gen 2, 90Hz display, 5030mAh battery, IP53. Unbeatable for the price.
+
+### 2. Motorola Moto G64 5G — ₹14,999
+**Best Battery**
+6000mAh battery + 120Hz display + near-stock Android. Excellent daily driver.
+
+### 3. Realme C65 5G — ₹11,999
+**Best Charging Speed**
+45W charging at under ₹12K is remarkable. Gets 0-50% in 25 minutes.
+
+### 4. Samsung Galaxy A15 5G — ₹13,999
+**Best Brand Trust + AMOLED**
+Super AMOLED 90Hz + Samsung's software + 4 years updates guarantee.
+
+### 5. iQOO Z9 Lite — ₹11,999
+**Best Performance**
+Snapdragon 4 Gen 2 + 44W charging + 5000mAh. Smooth gaming experience.
+
+### Our Pick
+**Redmi 13 5G** — Snapdragon 4 Gen 2 is a great chip for daily use, 5G future-proofed, and the battery lasts all day. Best value in the segment.
+    `.trim(),
+  },
+  {
+    slug: "oneplus-13-vs-samsung-galaxy-s25",
+    title: "OnePlus 13 vs Samsung Galaxy S25: ₹70K Flagship Battle",
+    excerpt: "Both pack the Snapdragon 8 Elite but deliver very different experiences. Which ₹70K Android flagship is right for you?",
+    category: "Comparison",
+    date: "February 20, 2025",
+    readTime: "9 min read",
+    image: "https://placehold.co/800x400/f5010c/ffffff?text=OnePlus+13+vs+Galaxy+S25",
+    content: `
+## OnePlus 13 vs Samsung Galaxy S25 — Detailed Comparison
+
+Both phones launch at ₹69,999-79,999 and use the Snapdragon 8 Elite. But they're very different.
+
+### Display
+**OnePlus 13**: 6.82-inch LTPO AMOLED 3168x1440 1-120Hz — bigger, sharper, more adaptive.
+**Galaxy S25**: 6.2-inch Dynamic AMOLED 2340x1080 120Hz — smaller, more compact, slightly less resolution.
+
+**Winner: OnePlus 13** — noticeably better display specs.
+
+### Camera
+**Galaxy S25**: Excellent Samsung processing, great low-light, consistent colours.
+**OnePlus 13**: Hasselblad tuning, natural colours, great zoom, more versatile setup.
+
+**Winner: Tie** — Samsung is more consistent, OnePlus is more versatile.
+
+### Battery & Charging
+**OnePlus 13**: 6000mAh + 100W SUPERVOOC (charges in ~40 min) + 50W wireless.
+**Galaxy S25**: 4000mAh + 25W wired + 15W wireless.
+
+**Winner: OnePlus 13 by far.**
+
+### Software
+**Galaxy S25**: One UI 7 with Galaxy AI, 7 years updates, DeX support.
+**OnePlus 13**: OxygenOS 15, cleaner Android, Alert Slider.
+
+**Winner: Galaxy S25** for long-term support; OnePlus for cleaner experience.
+
+### Final Verdict
+- **Buy OnePlus 13** if battery life, charging speed and display quality matter most.
+- **Buy Galaxy S25** if you want compact size, Samsung ecosystem, Galaxy AI and longer guaranteed updates.
     `.trim(),
   },
 ];

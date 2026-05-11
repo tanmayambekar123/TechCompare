@@ -10,12 +10,18 @@ const BASE = "https://techcompare.in";
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
   title: {
-    default: "TechCompare — Compare Smartphones, Laptops & AI Tools",
+    default: "TechCompare — Best Smartphones, Laptops & AI Tools Comparison India 2025",
     template: "%s | TechCompare",
   },
   description:
-    "Compare the latest smartphones, laptops, and AI tools side by side. Detailed specs, features, prices, and expert comparisons to help you choose the best tech in India.",
-  keywords: ["smartphone comparison", "laptop comparison", "AI tools comparison", "best phone India", "best laptop India", "tech specs 2025"],
+    "Compare best smartphones, laptops & AI tools in India 2025. Side-by-side specs, prices & features. Find the best phone under ₹20K, ₹30K, ₹50K or the best laptop for students, gaming & more.",
+  keywords: [
+    "best smartphones 2025 india", "smartphone comparison india", "best phone under 30000",
+    "best phone under 20000", "best 5g phone india", "best camera phone 2025",
+    "laptop comparison india", "best laptop for students india", "best gaming laptop india",
+    "chatgpt vs claude", "best ai tools 2025", "iphone vs samsung comparison",
+    "compare smartphones side by side", "phone specs comparison", "tech compare india",
+  ],
   openGraph: {
     siteName: "TechCompare",
     type: "website",

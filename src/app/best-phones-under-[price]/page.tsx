@@ -6,6 +6,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { phones } from "@/data/phones";
 
 const budgetConfig: Record<string, { max: number; label: string; desc: string }> = {
+  "10000": { max: 10000, label: "₹10,000", desc: "Best smartphones under ₹10,000 in India (2025) — top entry-level picks" },
+  "12000": { max: 12000, label: "₹12,000", desc: "Best smartphones under ₹12,000 in India (2025) — budget 5G phones" },
   "15000": { max: 15000, label: "₹15,000", desc: "Best smartphones under ₹15,000 in India (2025) — top budget picks" },
   "20000": { max: 20000, label: "₹20,000", desc: "Best smartphones under ₹20,000 in India (2025) — best value budget phones" },
   "25000": { max: 25000, label: "₹25,000", desc: "Best smartphones under ₹25,000 in India (2025) — budget flagship killers" },
