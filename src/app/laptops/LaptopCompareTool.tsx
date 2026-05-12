@@ -3,10 +3,9 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { RotateCcw, CheckCircle2, Star, ChevronRight, Share2, Clock, Trophy, Crown, ChevronDown, ChevronUp } from "lucide-react";
+import { RotateCcw, CheckCircle2, Star, ChevronRight, Share2, Clock, Trophy, Crown, ChevronDown, ChevronUp, Laptop as LaptopIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import FallbackImage from "@/components/FallbackImage";
-import SearchableSelect from "@/components/SearchableSelect";
 import AnimatedScoreBar from "@/components/AnimatedScoreBar";
 import RadarChart from "@/components/RadarChart";
 import VSBadge from "@/components/VSBadge";
@@ -66,6 +65,7 @@ function LaptopComparisonContent() {
   function handleCountSelect(n: number) {
     setCount(n);
     setSelected(Array(n).fill(null));
+    setSelectedBrands(Array(n).fill(null));
   }
 
   function handleSelect(index: number, id: string | null) {
@@ -106,12 +106,18 @@ function LaptopComparisonContent() {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }
 
-  const laptopOptions = laptops.map((l) => ({
-    id: l.id,
-    label: `${l.brand} ${l.model}`,
-    subLabel: `₹${l.price.toLocaleString("en-IN")}`,
-    group: l.brand,
-  }));
+  // Brand → model two-step selection state
+  const [selectedBrands, setSelectedBrands] = useState<(string | null)[]>([null, null, null, null]);
+
+  const brands = Array.from(new Set(laptops.map((l) => l.brand))).sort();
+
+  function handleBrandChange(index: number, brand: string | null) {
+    const nextBrands = [...selectedBrands];
+    nextBrands[index] = brand;
+    setSelectedBrands(nextBrands);
+    // Clear model selection when brand changes
+    handleSelect(index, null);
+  }
 
   const [budgetFilter, setBudgetFilter] = useState<number | null>(null);
 
@@ -254,18 +260,70 @@ function LaptopComparisonContent() {
       {/* Device selectors */}
       <section className="mb-6 p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]">
         <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-4">Select laptops</h2>
-        <div className={`grid gap-4 ${count === 2 ? "sm:grid-cols-2" : count === 3 ? "sm:grid-cols-3" : "grid-cols-2 md:grid-cols-4"}`}>
-          {Array.from({ length: count }).map((_, i) => (
-            <div key={i}>
-              <label className="block text-xs font-semibold text-[var(--text-muted)] mb-2 uppercase tracking-wide">Laptop {i + 1}</label>
-              <SearchableSelect
-                options={laptopOptions.filter((o) => !selected.includes(o.id) || selected[i] === o.id)}
-                value={selected[i] ?? null}
-                onChange={(id) => handleSelect(i, id)}
-                placeholder="Search brand or model…"
-              />
-            </div>
-          ))}
+        <div className={`grid gap-6 ${count === 2 ? "sm:grid-cols-2" : count === 3 ? "sm:grid-cols-3" : "grid-cols-2 md:grid-cols-4"}`}>
+          {Array.from({ length: count }).map((_, i) => {
+            const brandModels = selectedBrands[i]
+              ? laptops
+                  .filter((l) => l.brand === selectedBrands[i] && (!selected.includes(l.id) || selected[i] === l.id))
+                  .sort((a, b) => b.launchDate.localeCompare(a.launchDate))
+              : [];
+            return (
+              <div key={i} className="flex flex-col gap-2">
+                <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                  <LaptopIcon className="w-3.5 h-3.5" /> Laptop {i + 1}
+                </label>
+
+                {/* Brand selector */}
+                <div className="relative">
+                  <select
+                    value={selectedBrands[i] ?? ""}
+                    onChange={(e) => handleBrandChange(i, e.target.value || null)}
+                    className="w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)] px-4 py-3 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer"
+                  >
+                    <option value="">Select brand…</option>
+                    {brands.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[var(--text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+
+                {/* Model selector — shown only after brand is picked */}
+                {selectedBrands[i] && (
+                  <div className="relative">
+                    <select
+                      value={selected[i] ?? ""}
+                      onChange={(e) => handleSelect(i, e.target.value || null)}
+                      className="w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)] px-4 py-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer"
+                    >
+                      <option value="">Select model…</option>
+                      {brandModels.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.model} ({l.launchDate}) — ₹{l.price.toLocaleString("en-IN")}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[var(--text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                )}
+
+                {/* Selected chip */}
+                {selected[i] && (() => {
+                  const laptop = laptops.find((l) => l.id === selected[i]);
+                  return laptop ? (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50">
+                      <div className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                      <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 truncate">{laptop.model}</p>
+                      <button
+                        onClick={() => { handleBrandChange(i, null); }}
+                        className="ml-auto text-indigo-400 hover:text-indigo-600 shrink-0"
+                      >✕</button>
+                    </div>
+                  ) : null;
+                })()}
+              </div>
+            );
+          })}
         </div>
       </section>
 

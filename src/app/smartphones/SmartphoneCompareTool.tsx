@@ -122,7 +122,7 @@ function ComparisonContent() {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }
 
-  const brands = ["Apple", "Samsung", "Google", "OnePlus", "Xiaomi", "Nothing", "Motorola", "Realme", "iQOO"];
+  const brands = ["Apple", "Samsung", "Google", "OnePlus", "Xiaomi", "Nothing", "Motorola", "Realme", "iQOO", "Vivo", "Oppo", "Infinix", "Tecno", "Nokia"];
   const [budgetFilter, setBudgetFilter] = useState<number | null>(null);
 
   const budgetOptions = [

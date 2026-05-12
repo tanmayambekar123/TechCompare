@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Crown, CheckCircle2 } from "lucide-react";
-import { mobileProcessors, Processor, processorSpecLabels } from "@/data/processors";
+import { mobileProcessors } from "@/data/processors/mobile";
+import type { Processor } from "@/data/processors/types";
+import { processorSpecLabels } from "@/data/processors/meta";
 
 const CHART_COLORS = ["#4f46e5", "#06b6d4", "#f59e0b", "#10b981"];
 
@@ -20,7 +22,8 @@ export default function MobileProcessorsPage() {
   const [selected, setSelected] = useState<(string | null)[]>([null, null]);
   const [count, setCount] = useState(2);
 
-  const brands = [...new Set(mobileProcessors.map((p) => p.brand))];
+  const sorted = [...mobileProcessors].sort((a, b) => b.overallScore - a.overallScore);
+  const brands = [...new Set(sorted.map((p) => p.brand))];
 
   const selectedProcessors = selected.slice(0, count).map((id) =>
     id ? mobileProcessors.find((p) => p.id === id) ?? null : null
@@ -71,7 +74,7 @@ export default function MobileProcessorsPage() {
                 <option value="">— Select chip —</option>
                 {brands.map((brand) => (
                   <optgroup key={brand} label={brand}>
-                    {mobileProcessors.filter((p) => p.brand === brand && (!selected.includes(p.id) || selected[i] === p.id))
+                    {sorted.filter((p) => p.brand === brand && (!selected.includes(p.id) || selected[i] === p.id))
                       .map((p) => (
                         <option key={p.id} value={p.id}>{p.name} ({p.year})</option>
                       ))}

@@ -4,7 +4,32 @@ import { ArrowRight, Calendar, Trophy } from "lucide-react";
 import FallbackImage from "@/components/FallbackImage";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
-import { phones } from "@/data/phones";
+import type { Phone } from "@/data/phones/types";
+
+const brandImports: Record<string, () => Promise<{ default?: Phone[]; [k: string]: unknown }>> = {
+  apple: () => import("@/data/phones/apple").then((m) => ({ applePhones: m.applePhones })),
+  samsung: () => import("@/data/phones/samsung").then((m) => ({ samsungPhones: m.samsungPhones })),
+  google: () => import("@/data/phones/google").then((m) => ({ googlePhones: m.googlePhones })),
+  oneplus: () => import("@/data/phones/oneplus").then((m) => ({ oneplusPhones: m.oneplusPhones })),
+  xiaomi: () => import("@/data/phones/xiaomi").then((m) => ({ xiaomiPhones: m.xiaomiPhones })),
+  nothing: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  motorola: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  realme: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  iqoo: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  vivo: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  oppo: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  infinix: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  tecno: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+  nokia: () => import("@/data/phones/others").then((m) => ({ othersPhones: m.othersPhones })),
+};
+
+async function getPhonesForBrand(brandKey: string, brandName: string): Promise<Phone[]> {
+  const importer = brandImports[brandKey];
+  if (!importer) return [];
+  const mod = await importer();
+  const arr = Object.values(mod).find(Array.isArray) as Phone[] | undefined;
+  return (arr ?? []).filter((p) => p.brand === brandName);
+}
 
 const brandConfig: Record<string, { color: string; desc: string }> = {
   Apple: { color: "#1d1d1f", desc: "All Apple iPhone models — compare specs, prices and features of every iPhone available in India." },
@@ -16,6 +41,11 @@ const brandConfig: Record<string, { color: string; desc: string }> = {
   Motorola: { color: "#5c0fc7", desc: "All Motorola phones — near-stock Android, IP68 water resistance and fast charging." },
   Realme: { color: "#f5c518", desc: "All Realme phones — 120W charging, periscope cameras and AMOLED displays at every price." },
   iQOO: { color: "#1a56db", desc: "All iQOO phones — gaming-focused with Snapdragon flagship chips and 120W charging." },
+  Vivo: { color: "#415FFF", desc: "All Vivo phones — Zeiss cameras, ultra-slim designs and fast charging from X-series to Y-series." },
+  Oppo: { color: "#1E6834", desc: "All Oppo phones — Hasselblad cameras, Find X flagship to Reno mid-range and F-series." },
+  Infinix: { color: "#FF4500", desc: "All Infinix phones — budget-friendly feature-packed phones with AMOLED displays and big batteries." },
+  Tecno: { color: "#00A878", desc: "All Tecno phones — affordable smartphones with good cameras and long battery life." },
+  Nokia: { color: "#124191", desc: "All Nokia phones — pure Android, guaranteed OS updates and durable reliable builds." },
 };
 
 const brandList = Object.keys(brandConfig);
@@ -48,7 +78,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
     );
   }
 
-  const brandPhones = phones.filter((p) => p.brand === brandName).sort((a, b) => b.price - a.price);
+  const brandPhones = (await getPhonesForBrand(brand, brandName)).sort((a, b) => b.price - a.price);
   const config = brandConfig[brandName];
   const topScore = Math.max(...brandPhones.map((p) => Math.round(Object.values(p.scores).reduce((a, b) => a + b, 0) / 5)));
 
